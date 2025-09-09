@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Debug - Class 10 Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .warning { background-color: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background-color: #0056b3; }
+        .log {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .step {
+            background-color: #e9ecef;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 API Debug - Class 10 Chatbot</h1>
+        
+        <div id="status" class="status info">
+            <strong>Status:</strong> Starting detailed API diagnostics...
+        </div>
+        
+        <div>
+            <button onclick="runFullDiagnostic()">Run Full Diagnostic</button>
+            <button onclick="testDirectAPI()">Test Direct API Call</button>
+            <button onclick="checkAPIKeyStatus()">Check API Key Status</button>
+            <button onclick="clearLog()">Clear Log</button>
+        </div>
+        
+        <div class="log" id="log">
+            <strong>Debug Log:</strong><br>
+            <span id="logContent">Ready for diagnostics...</span>
+        </div>
+        
+        <div class="step">
+            <h3>🔧 Troubleshooting Steps:</h3>
+            <ol>
+                <li><strong>Check API Key:</strong> Verify your key is active at <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a></li>
+                <li><strong>Enable API:</strong> Make sure Gemini API is enabled in your Google Cloud Console</li>
+                <li><strong>Check Quota:</strong> Verify you have available quota for API calls</li>
+                <li><strong>Network:</strong> Ensure you have a stable internet connection</li>
+            </ol>
+        </div>
+    </div>
+
+    <script src="geminiAPI.js"></script>
+    <script>
+        let logContent = '';
+        
+        function log(message) {
+            logContent += new Date().toLocaleTimeString() + ': ' + message + '\n';
+            document.getElementById('logContent').textContent = logContent;
+            document.getElementById('log').scrollTop = document.getElementById('log').scrollHeight;
+        }
+        
+        function clearLog() {
+            logContent = '';
+            document.getElementById('logContent').textContent = 'Log cleared...';
+        }
+        
+        function updateStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            statusDiv.innerHTML = `<strong>Status:</strong> ${message}`;
+        }
+        
+        async function testDirectAPI() {
+            log('=== Testing Direct API Call ===');
+            
+            const apiKey = "AIzaSyC1qfL0c_YsXHXx3B1wUUKR-8O0_fBJywY";
+            const url = `https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=${apiKey}`;
+            
+            try {
+                log('Making direct API call...');
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        contents: [
+                            {
+                                role: "user",
+                                parts: [{ text: "Hello, this is a test." }]
+                            }
+                        ],
+                        generationConfig: {
+                            temperature: 0.7,
+                            maxOutputTokens: 50,
+                        }
+                    })
+                });
+                
+                log(`Response status: ${response.status} ${response.statusText}`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log('SUCCESS: API call successful!');
+                    log(`Response: ${JSON.stringify(data, null, 2)}`);
+                    updateStatus('✅ Direct API call successful', 'success');
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    log(`ERROR: API call failed`);
+                    log(`Error details: ${JSON.stringify(errorData, null, 2)}`);
+                    updateStatus('❌ Direct API call failed', 'error');
+                }
+            } catch (error) {
+                log(`ERROR: Network/connection issue: ${error.message}`);
+                updateStatus('❌ Network error', 'error');
+            }
+        }
+        
+        async function checkAPIKeyStatus() {
+            log('=== Checking API Key Status ===');
+            
+            if (!window.class10GeminiAPI) {
+                log('ERROR: API not loaded');
+                return;
+            }
+            
+            const apiKey = window.class10GeminiAPI.API_KEY;
+            log(`Current API Key: ${apiKey.substring(0, 10)}...${apiKey.substring(apiKey.length - 4)}`);
+            log(`Key Length: ${apiKey.length} characters`);
+            log(`Starts with AIza: ${apiKey.startsWith('AIza')}`);
+            
+            // Test if the API key is valid by making a simple call
+            try {
+                log('Testing API key validity...');
+                await window.class10GeminiAPI.testConnection();
+                log('SUCCESS: API key is valid and working');
+                updateStatus('✅ API key is valid', 'success');
+            } catch (error) {
+                log(`ERROR: API key validation failed: ${error.message}`);
+                updateStatus('❌ API key validation failed', 'error');
+                
+                // Provide specific guidance based on error
+                if (error.message.includes('403')) {
+                    log('SUGGESTION: API key might be invalid or expired');
+                } else if (error.message.includes('429')) {
+                    log('SUGGESTION: API quota exceeded');
+                } else if (error.message.includes('400')) {
+                    log('SUGGESTION: API key format issue');
+                }
+            }
+        }
+        
+        async function runFullDiagnostic() {
+            log('=== Starting Full Diagnostic ===');
+            updateStatus('🔍 Running full diagnostic...', 'info');
+            
+            // Step 1: Check API key format
+            log('Step 1: Checking API key format...');
+            const apiKey = window.class10GeminiAPI?.API_KEY;
+            if (apiKey && apiKey.startsWith('AIza') && apiKey.length > 30) {
+                log('✅ API key format is correct');
+            } else {
+                log('❌ API key format is incorrect');
+                return;
+            }
+            
+            // Step 2: Test direct API call
+            log('Step 2: Testing direct API call...');
+            await testDirectAPI();
+            
+            // Step 3: Check initialization
+            log('Step 3: Checking API initialization...');
+            if (window.class10GeminiAPI?.initialized) {
+                log('✅ API is initialized');
+            } else {
+                log('❌ API is not initialized');
+                log('This might indicate an API key or network issue');
+            }
+            
+            // Step 4: Test chat functionality
+            log('Step 4: Testing chat functionality...');
+            try {
+                const response = await window.askClass10Doubt("Test message");
+                log('✅ Chat functionality working');
+                log(`Response preview: ${response.substring(0, 100)}...`);
+            } catch (error) {
+                log(`❌ Chat functionality failed: ${error.message}`);
+            }
+            
+            log('=== Diagnostic Complete ===');
+            updateStatus('🔍 Diagnostic complete - check log for details', 'info');
+        }
+        
+        // Auto-run basic checks on load
+        window.addEventListener('load', () => {
+            log('Page loaded, running basic checks...');
+            setTimeout(() => {
+                checkAPIKeyStatus();
+            }, 1000);
+        });
+    </script>
+</body>
+</html> 

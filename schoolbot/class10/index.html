@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StudyBuddy - Class 10 Learning Platform</title>
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>📚 MindMate</h2>
+            </div>
+            
+            <!-- Mobile hamburger menu -->
+            <div class="nav-toggle" id="mobile-menu" aria-label="Toggle menu" tabindex="0">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+            
+            <!-- Navigation tabs -->
+            <ul class="nav-menu" id="nav-menu">
+                <li class="nav-item">
+                    <button class="nav-link active" data-panel="doubt-panel">🧠 Ask a Doubt</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-panel="notes-panel">📚 Smart Notes</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-panel="quiz-panel">🧪 Quiz Arena</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-panel="motivation-panel">🌈 Motivation Corner</button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- 1. Ask a Doubt Panel -->
+        <section id="doubt-panel" class="panel active" aria-labelledby="Ask a Doubt">
+            <div class="panel-header">
+                <h2>🧠 Ask a Doubt</h2>
+                <p>Get instant help with your questions!</p>
+            </div>
+            
+            <div class="chat-container">
+                <div id="chatWindow" class="chat" aria-live="polite"></div>
+                
+                <div class="chat-input-area">
+                    <!-- File preview container -->
+                    <div id="previewBox" class="preview-container hidden"></div>
+                    
+                    <form id="doubtForm" class="doubt-form">
+                        <div class="input-group">
+                            <textarea id="questionInput" placeholder="Type your question here..." rows="3" class="form-control" aria-label="Question"></textarea>
+                            
+                            <!-- Hidden file inputs -->
+                            <input type="file" id="imageUpload" accept="image/*" hidden />
+                            <input type="file" id="audioUpload" accept="audio/*" hidden />
+                            <input type="file" id="fileUpload" accept=".pdf,.doc,.docx" hidden />
+                            
+                            <!-- Accessible upload buttons -->
+                            <div class="upload-buttons">
+                                <button type="button" class="upload-btn" aria-label="Upload image" onclick="document.getElementById('imageUpload').click()">📷 Image</button>
+                                <button type="button" class="upload-btn" aria-label="Upload audio" onclick="document.getElementById('audioUpload').click()">🎙️ Audio</button>
+                                <button type="button" class="upload-btn" aria-label="Upload file" onclick="document.getElementById('fileUpload').click()">📄 File</button>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn--primary" aria-label="Send query">Send 📤</button>
+                    </form>
+                </div>
+            </div>
+            <!-- 🔗 Integrate LLM doubt resolution API here -->
+        </section>
+
+        <!-- 2. Smart Notes Section -->
+        <section id="notes-panel" class="panel" aria-labelledby="Smart Notes">
+            <div class="panel-header">
+                <h2>📚 Smart Notes</h2>
+                <p>Organize your study materials by subject</p>
+            </div>
+            
+            <!-- Subject Tabs -->
+            <ul id="subjectTabs" class="subject-tabs" role="tablist">
+                <li class="subject-tab active" data-subject="Maths" role="tab">📊 Maths</li>
+                <li class="subject-tab" data-subject="Science" role="tab">🧪 Science</li>
+                <li class="subject-tab" data-subject="Social Science" role="tab">🌍 Social Science</li>
+                <li class="subject-tab" data-subject="English" role="tab">📖 English</li>
+                <li class="subject-tab" data-subject="Hindi" role="tab">🇮🇳 Hindi</li>
+            </ul>
+            
+            <!-- Notes Grid -->
+            <div id="notesGrid" class="notes-grid">
+                <!-- Note cards injected via JS -->
+                
+                <!-- Upload New Notes Card -->
+                <div class="note-card upload-card" id="uploadCard">
+                    <div class="upload-area" id="uploadArea">
+                        <input type="file" id="notesUpload" accept=".pdf,.doc,.docx" hidden />
+                        <div class="upload-placeholder">
+                            <p>📤</p>
+                            <p>Upload New Notes</p>
+                            <p>Drag & drop or click to browse</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 🔗 Upload and fetch subject-wise notes from server -->
+        </section>
+
+        <!-- 3. Quiz Arena -->
+        <section id="quiz-panel" class="panel" aria-labelledby="Quiz Arena">
+            <div class="panel-header">
+                <h2>🧪 Quiz Arena</h2>
+                <p>Test your knowledge with personalized quizzes</p>
+            </div>
+            
+            <!-- Quiz Setup -->
+            <div id="quizSetup" class="quiz-setup">
+                <div class="setup-form">
+                    <div class="form-group">
+                        <label class="form-label" for="subjectSel">Select Subject:</label>
+                        <select id="subjectSel" class="form-control" aria-label="Select Subject">
+                            <option value="">Choose Subject</option>
+                            <option value="Maths">📊 Maths</option>
+                            <option value="Science">🧪 Science</option>
+                            <option value="Social Science">🌍 Social Science</option>
+                            <option value="English">📖 English</option>
+                            <option value="Hindi">🇮🇳 Hindi</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="topicSel">Select Topic:</label>
+                        <select id="topicSel" class="form-control" disabled aria-label="Select Topic">
+                            <option value="">Choose Topic</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="numQ">Number of Questions:</label>
+                        <input type="range" id="numQ" min="5" max="20" value="10" class="form-control" aria-label="Number of Questions" />
+                        <span id="numQDisplay">10</span>
+                    </div>
+                    <button id="startQuiz" class="btn btn--primary btn--lg" disabled aria-label="Start Quiz">🚀 Start Quiz</button>
+                </div>
+            </div>
+            
+            <!-- Quiz Container -->
+            <div id="quizBox" class="quiz-container hidden" aria-live="polite">
+                <div class="quiz-header">
+                    <div class="question-counter">Question <span id="currentQ">1</span> of <span id="totalQ">10</span></div>
+                    <div class="quiz-timer">⏱️ <span id="timer">00:00</span></div>
+                </div>
+                <div class="question-container">
+                    <h3 id="questionText">Question will appear here</h3>
+                    <ul id="optionsList" class="options-list"></ul>
+                </div>
+                <div class="quiz-navigation">
+                    <button id="prevBtn" class="btn btn--outline" aria-label="Previous question">← Previous</button>
+                    <button id="nextBtn" class="btn btn--primary" aria-label="Next question">Next →</button>
+                    <button id="submitQuiz" class="btn btn--primary hidden" aria-label="Submit quiz">📊 Submit Quiz</button>
+                </div>
+            </div>
+            
+            <!-- Results Container -->
+            <div id="resultBox" class="results-container hidden" aria-live="polite">
+                <div class="results-header">
+                    <h3>🎉 Quiz Complete!</h3>
+                    <div class="score-display">
+                        <span class="score">Score: <span id="finalScore">0</span>/<span id="totalScore">10</span></span>
+                        <span class="percentage">(<span id="percentage">0</span>%)</span>
+                    </div>
+                </div>
+                <div id="answerReview" class="answer-review"></div>
+                <div class="results-actions">
+                    <button id="tryAgain" class="btn btn--primary" aria-label="Try again">🔄 Try Again</button>
+                    <button id="newQuiz" class="btn btn--outline" aria-label="New quiz">📝 New Quiz</button>
+                </div>
+            </div>
+            <!-- 🔗 Generate quiz questions from LLM backend -->
+        </section>
+
+        <!-- 4. Motivation Corner -->
+        <section id="motivation-panel" class="panel" aria-labelledby="Motivation Corner">
+            <div class="panel-header">
+                <h2>🌈 Motivation Corner</h2>
+                <p>Get your daily dose of inspiration!</p>
+            </div>
+            
+            <div class="motivation-content">
+                <div class="quote-section">
+                    <blockquote id="quoteText" class="motivational-quote">"Success is the sum of small efforts repeated day in and day out."</blockquote>
+                    <button id="refreshQuote" class="btn btn--primary" aria-label="Refresh Quote">🎯 Get Today's Boost</button>
+                </div>
+                <div class="video-section">
+                    <h3>📺 Motivational Video</h3>
+                    <div class="video-container">
+                        <iframe id="motivationVid" width="360" height="203" src="https://www.youtube.com/embed/IdTMDpizis8?start=0&end=30&autoplay=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+            <!-- 🔗 Fetch quote and video URL from LLM or external API -->
+        </section>
+    </main>
+
+    <script src="geminiAPI.js"></script>
+    <script src="../frontend/emotionDetection.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
